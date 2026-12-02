@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#f2f2f7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Huellitas al Rescate">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Huellitas al Rescate</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'">
+<style>
+:root{--bg:#f2f2f7;--blue:#007aff;--sec:#8e8e93;--sep:rgba(60,60,67,.2);--fill:rgba(118,118,128,.12);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Nunito',-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;background:var(--bg);color:#000;font-size:17px;-webkit-font-smoothing:antialiased}
+.phone{position:relative;isolation:isolate;display:flex;flex-direction:column;height:100dvh;background:var(--bg);overflow:hidden}
+.status{display:none;position:relative;height:50px;padding:16px 30px 0;justify-content:space-between;font-weight:600;font-size:15px;flex:none}
+.sb{display:flex;align-items:center;gap:5px}.sb b{font-size:14px;font-weight:600;letter-spacing:-.2px}
+.island{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:112px;height:32px;background:#000;border-radius:20px}
+.top{padding:calc(var(--sat) + 8px) 20px 6px;display:flex;justify-content:space-between;align-items:flex-end;flex:none}
+.top h1{font-size:29px;font-weight:700;letter-spacing:.2px;background:linear-gradient(90deg,#ff8a3d,#ff4f81);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ib{display:none;background:none;border:none;color:var(--blue);font-weight:400;font-size:17px;font-family:inherit;padding:6px 0}
+.ib.on{display:block}
+main{flex:1;position:relative;overflow:hidden}
+.scr{position:absolute;inset:0;overflow-y:auto;padding:8px 16px 24px;display:none;-webkit-overflow-scrolling:touch}
+.scr.on{display:block;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+#s-map{padding:0}
+#map{position:absolute;inset:0;z-index:1}
+h2{font-size:28px;font-weight:700;margin:2px 0 4px}
+h3{font-size:22px;font-weight:700}
+.hero{background:linear-gradient(135deg,#ffe8d1,#ffdbe6);border-radius:20px;padding:18px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.hero h2{font-size:20px;line-height:1.2;margin-bottom:4px}
+.hero p{font-size:14px;color:var(--sec)}
+.hero .big{font-size:3.6rem;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(6deg)}}
+.cats{display:flex;gap:10px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+.cat{flex:0 0 auto;background:#fff;border-radius:16px;padding:10px 18px;text-align:center;font-weight:500;font-size:13px;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.cat b{display:block;font-size:1.8rem}
+.cat.on{background:var(--blue);color:#fff}
+.cat:active,.card:active{transform:scale(.97)}
+input,select,textarea{font:inherit;font-size:17px;padding:11px 14px;border-radius:12px;border:none;background:#fff;color:#000;outline:none;width:100%}
+textarea{resize:none}
+#q{background:var(--fill);border-radius:10px;padding:9px 12px;font-size:17px}
+::placeholder{color:var(--sec)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pill{padding:8px 15px;border-radius:18px;background:var(--fill);border:none;font-weight:500;font-size:14px;font-family:inherit;color:#000}
+.pill.on{background:var(--blue);color:#fff}
+.seg{background:var(--fill);padding:2px;border-radius:9px;gap:0;flex-wrap:nowrap}
+.seg .pill{flex:1;background:transparent;border-radius:7px;padding:7px 4px;font-size:13px;font-weight:500;color:#000}
+.seg .pill.on{background:#fff;color:#000;font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px}
+.muted{color:var(--sec);font-size:13px}
+.card{display:flex;gap:12px;background:#fff;border-radius:16px;padding:10px 12px 10px 10px;margin-bottom:10px;transition:.15s;animation:in .4s both;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card::after{content:"›";margin-left:auto;align-self:center;color:#c7c7cc;font-size:28px;line-height:1}
+.card img{width:84px;height:84px;object-fit:cover;border-radius:12px;flex:none}
+.card h3{font-size:16px;font-weight:600}
+.card small{display:block;color:var(--sec);font-size:13px;margin-top:2px}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:10px;margin-bottom:3px}
+.tag.perdi{background:rgba(255,59,48,.12);color:#d70015}.tag.encontre{background:rgba(52,199,89,.16);color:#1f8a3b}
+.chips{position:absolute;top:10px;left:12px;right:12px;z-index:400;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chips .pill{background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap}
+.chips .pill.on{background:var(--blue);color:#fff}
+.fab{position:absolute;right:12px;bottom:100px;z-index:400;width:46px;height:46px;border-radius:50%;border:none;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:1.2rem;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.peek{position:absolute;left:10px;right:10px;bottom:10px;z-index:400;display:none}
+.peek.on{display:block;animation:in .25s}
+.peek .card{margin:0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.pin{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.pin i{transform:rotate(45deg);font-style:normal;font-size:15px}
+.pin.perdi{background:#ff3b30}.pin.encontre{background:#34c759}
+label.l{display:block;font-size:13px;text-transform:uppercase;color:var(--sec);margin:18px 0 6px 14px;letter-spacing:-.1px}
+#mini{height:190px;border-radius:14px;margin:6px 0}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{aspect-ratio:1;border-radius:14px;display:grid;place-items:center;text-align:center;font-size:12px;background:#fff;color:var(--blue);overflow:hidden}
+.slot img{width:100%;height:100%;object-fit:cover}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:14px;border:none;background:rgba(0,122,255,.12);color:var(--blue);font-weight:600;font-size:17px;font-family:inherit;text-decoration:none;transition:.15s}
+.btn:active{opacity:.6}
+.btn.fill{background:var(--blue);color:#fff}
+.tabs{display:flex;flex:none;background:rgba(249,249,249,.88);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:.5px solid var(--sep);padding:6px 0 calc(4px + var(--sab));z-index:600}
+.tabs button{flex:1;background:none;border:none;color:#999;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs span{font-weight:500;font-size:10px;font-family:inherit}
+.tabs button.on{color:var(--blue)}
+.sheet{position:absolute;inset:0;z-index:2000;background:rgba(0,0,0,.35);display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet .box{background:var(--bg);width:100%;max-height:92%;overflow:auto;border-radius:14px 14px 0 0;padding:8px 16px calc(20px + var(--sab));animation:up .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:36px;height:5px;background:#c7c7cc;border-radius:3px;margin:0 auto 12px}
+.hero-img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin-bottom:10px}
+dl{background:#fff;border-radius:12px;padding:0 14px;margin-top:8px}
+dl div{display:flex;gap:8px;padding:11px 0;border-bottom:.5px solid var(--sep);font-size:15px}
+dl div:last-child{border:none}
+dt{color:var(--sec);min-width:96px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.match{display:flex;gap:10px;align-items:center;margin:8px 0;padding:8px;background:#fff;border-radius:12px;font-size:14px}
+.match img{width:44px;height:44px;border-radius:10px;object-fit:cover}
+.toast{position:absolute;bottom:calc(88px + var(--sab));left:50%;transform:translate(-50%,160px);background:rgba(60,60,67,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;padding:12px 20px;border-radius:14px;transition:.4s;z-index:3000;font-size:14px;max-width:88%;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+h1,h2,h3,.btn,.pill,.cat,.tabs span,label.l,.tag,.ib{font-family:'Fredoka','Nunito',-apple-system,Arial,sans-serif}
+h1,h2,h3{letter-spacing:.2px}
+.hero p,.card small,.muted,dl,.match,.toast{font-weight:600}
+@media(min-width:600px){
+ :root{--sat:0px;--sab:0px}
+ body{display:grid;place-items:center;background:linear-gradient(135deg,#c9d6ff,#e2e2e2)}
+ .phone{width:390px;height:min(844px,96vh);border:12px solid #1c1c1e;border-radius:60px;box-shadow:0 0 0 2px #555,0 30px 80px rgba(0,0,0,.4)}
+ .status{display:flex}
+ .tabs{padding-bottom:18px}
+}
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="status"><span id="clk">9:41</span><div class="island"></div><span class="sb"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><b>5G</b><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="22" height="12" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="19" height="9" rx="2.5" fill="currentColor"/><path d="M24 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2z" fill="currentColor" opacity=".45"/></svg></span></div>
+<header class="top"><h1>Huellitas al Rescate</h1><button class="ib" id="inst">Instalar</button></header>
+
+<main>
+  <section class="scr on" id="s-home">
+    <div class="hero"><div><h2>¡Ayudemos a encontrar a tu mascota!</h2><p>Anuncios de mascotas perdidas y encontradas cerca de ti.</p></div><div class="big">🐶</div></div>
+    <div class="cats">
+      <div class="cat" data-c="Perros"><b>🐶</b>Perros</div><div class="cat" data-c="Gatos"><b>🐱</b>Gatos</div>
+      <div class="cat" data-c="Otros"><b>🐰</b>Otros</div>
+    </div>
+    <input id="q" placeholder="🔎 Buscar por nombre o lugar">
+    <div class="pills seg"><button class="pill on" data-t="">Todos</button><button class="pill" data-t="perdi">🔴 Perdí</button><button class="pill" data-t="encontre">🟢 Encontré</button></div>
+    <div class="sec"><h3>Anuncios recientes</h3><span class="muted" id="count"></span></div>
+    <div id="list"></div>
+  </section>
+
+  <section class="scr" id="s-map">
+    <div id="map"></div>
+    <div class="chips"><button class="pill on" data-t="">Todos</button><button class="pill" data-t="perdi">🔴 Perdí</button><button class="pill" data-t="encontre">🟢 Encontré</button></div>
+    <button class="fab" id="loc" aria-label="Mi ubicación">📍</button>
+    <div class="peek" id="peek"></div>
+  </section>
+
+  <section class="scr" id="s-new">
+    <h2>Nuevo anuncio</h2>
+    <form id="form">
+      <label class="l">Tipo de anuncio</label>
+      <div class="pills seg" id="gTipo"><button type="button" class="pill on" data-v="perdi">🔴 Perdí</button><button type="button" class="pill" data-v="encontre">🟢 Encontré</button></div>
+      <label class="l">Categoría</label>
+      <div class="pills" id="gCat"><button type="button" class="pill on" data-v="Perros">Perros</button><button type="button" class="pill" data-v="Gatos">Gatos</button><button type="button" class="pill" data-v="Otros">Otros</button></div>
+      <label class="l" for="nombre">Nombre</label><input id="nombre" required placeholder="Ej: Tilda">
+      <label class="l" for="raza">Raza y color</label><input id="raza" required placeholder="Ej: labrador café">
+      <label class="l" for="fecha">Fecha</label><input id="fecha" type="date" required>
+      <label class="l" for="tel">Teléfono</label><input id="tel" type="tel" inputmode="tel" required placeholder="631 000 0000">
+      <label class="l" for="lugar">Ubicación (texto)</label><input id="lugar" required placeholder="Colonia, calle o referencia">
+      <label class="l">Toca el mapa para colocar el pin</label>
+      <div id="mini"></div>
+      <button type="button" class="btn" id="geo">📍 Usar mi ubicación</button>
+      <label class="l">Fotos (cámara o galería)</label>
+      <div class="slots" id="slots"></div>
+      <label class="l" for="desc">Comentario</label><textarea id="desc" rows="3" required placeholder="Señas, collar, comportamiento..."></textarea>
+      <button class="btn fill" type="submit" style="margin-top:16px">Publicar anuncio</button>
+    </form>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-s="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button>
+  <button data-s="new"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Publicar</span></button>
+  <button data-s="map"><svg viewBox="0 0 24 24"><path d="M9 3L3 5v16l6-2 6 2 6-2V3l-6 2-6-2zM9 3v16M15 5v16"/></svg><span>Mapa</span></button>
+</nav>
+
+<div class="sheet" id="sheet"><div class="box" id="box"></div></div>
+<div class="toast" id="toast"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>window.L||document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>')</script>
+<script>
+const $ = id => document.getElementById(id), $$ = s => document.querySelectorAll(s);
+const norm = s => (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EMO = {Perros:'🐶',Gatos:'🐱',Otros:'🐰'};
+const CENTRO = [31.3086,-110.9422], KEY = 'petfinder_app_v1', H = 36e5, T0 = Date.now(), today = new Date().toISOString().slice(0,10);
+$('fecha').value = today;
+const SEED = [
+ {id:1,tipo:'perdi',cat:'Perros',nombre:'Max',raza:'Perro café mediano',fecha:today,lugar:'Col. Kennedy, Nogales',desc:'Perro café mediano con collar rojo. Muy amigable.',tel:'6311234567',fotos:['https://images.unsplash.com/photo-1552053831-71594a27632d?w=500'],lat:31.3010,lng:-110.9480,ts:T0-5*H},
+ {id:2,tipo:'encontre',cat:'Gatos',nombre:'Michi',raza:'Gato blanco con manchas grises',fecha:today,lugar:'Centro, Nogales',desc:'Gato blanco con manchas grises, pequeño, tranquilo.',tel:'6319876543',fotos:['https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=500'],lat:31.3150,lng:-110.9350,ts:T0-20*H},
+ {id:3,tipo:'encontre',cat:'Perros',nombre:'Rocky',raza:'Perro café mediano',fecha:today,lugar:'Col. Pueblitos, Nogales',desc:'Perro café mediano con collar rojo, asustado pero amigable.',tel:'6315550101',fotos:['https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=500'],lat:31.2950,lng:-110.9300,ts:T0-2*H},
+ {id:4,tipo:'perdi',cat:'Gatos',nombre:'Luna',raza:'Gata negra',fecha:today,lugar:'Av. Obregón, Nogales',desc:'Gata negra pequeña con ojos verdes, sin collar.',tel:'6315550202',fotos:['https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=500'],lat:31.3200,lng:-110.9500,ts:T0-30*H}
+];
+let pets; try { pets = JSON.parse(localStorage.getItem(KEY)) || SEED; } catch(e){ pets = SEED; }
+pets = pets.filter(p => p.cat !== 'Aves');
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pets)); } catch(e){ toast('⚠ No se pudo guardar (fotos pesadas)'); } };
+const ph = c => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="#fde8d4"/><text x="150" y="190" font-size="110" text-anchor="middle">${EMO[c]||'🐾'}</text></svg>`);
+const fb = i => { i.onerror = null; i.src = ph(i.dataset.c); };
+const foto = p => p.fotos && p.fotos[0] ? p.fotos[0] : ph(p.cat);
+const hace = ts => { const m = Math.floor((Date.now()-ts)/6e4); return m<1?'ahora':m<60?`hace ${m} min`:m<1440?`hace ${Math.floor(m/60)} h`:`hace ${Math.floor(m/1440)} d`; };
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),3000); }
+const vib = () => navigator.vibrate && navigator.vibrate(30);
+
+/* ---------- navegación ---------- */
+function ir(s){
+  $$('.scr').forEach(x => x.classList.toggle('on', x.id === 's-'+s));
+  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  setTimeout(() => { if(s==='map'&&map){ map.invalidateSize(); fit(); } if(s==='new'&&mini) mini.invalidateSize(); }, 60);
+  setTimeout(() => { if(map) map.invalidateSize(); if(mini) mini.invalidateSize(); }, 450);
+  vib();
+}
+$$('.tabs button').forEach(b => b.onclick = () => ir(b.dataset.s));
+
+/* ---------- mapa ---------- */
+const hasMap = !!window.L; let map, mini, layer, markers = {}, F = {t:'',c:''};
+const pinIcon = p => L.divIcon({className:'',html:`<div class="pin ${p.tipo}"><i>${EMO[p.cat]||'🐾'}</i></div>`,iconSize:[34,34],iconAnchor:[17,34]});
+const PROV = [
+ ['https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}],
+ ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri'}],
+ ['https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}]
+];
+let avisoMapa = false;
+function tiles(m){
+  let i = 0, err = 0, ok = false, cur;
+  const put = () => {
+    if(cur) m.removeLayer(cur);
+    cur = L.tileLayer(PROV[i][0], Object.assign({maxZoom:18}, PROV[i][1])).addTo(m);
+    cur.on('tileload', () => { ok = true; });
+    cur.on('tileerror', () => {
+      if(ok) return;
+      if(++err >= 4){
+        if(i < PROV.length-1){ i++; err = 0; put(); }
+        else if(!avisoMapa){ avisoMapa = true; toast('⚠ No se pudo cargar el mapa. Revisa tu internet o bloqueadores.'); }
+      }
+    });
+  };
+  put();
+}
+if(hasMap){
+  map = L.map('map',{zoomControl:false}).setView(CENTRO,12); tiles(map); layer = L.layerGroup().addTo(map);
+  mini = L.map('mini').setView(CENTRO,12); tiles(mini);
+  map.on('click', () => $('peek').classList.remove('on'));
+} else $('map').innerHTML = '<p class="muted" style="padding:80px 20px">El mapa necesita internet.</p>';
+function fit(){ const ls = lista(); if(hasMap && ls.length) map.fitBounds(L.latLngBounds(ls.map(p=>[p.lat,p.lng])).pad(.3),{maxZoom:14}); }
+
+/* ---------- lista ---------- */
+function lista(){
+  const q = norm($('q').value);
+  return pets.filter(p => (!F.t||p.tipo===F.t) && (!F.c||p.cat===F.c) && (!q || norm(p.nombre+' '+p.lugar+' '+p.raza+' '+p.desc).includes(q)));
+}
+const tarjeta = (p,i=0) => `<div class="card" data-id="${p.id}" style="animation-delay:${i*50}ms">
+  <img src="${esc(foto(p))}" data-c="${p.cat}" onerror="fb(this)" alt="${esc(p.nombre)}">
+  <div><span class="tag ${p.tipo}">${p.tipo==='perdi'?'Perdido':'Encontrado'}</span><h3>${esc(p.nombre)} · ${p.cat}</h3>
+  <small>📍 ${esc(p.lugar)}</small><small>🕒 ${hace(p.ts)}</small></div></div>`;
+function render(){
+  const ls = lista();
+  $('count').textContent = `${ls.length} resultado(s)`;
+  $('list').innerHTML = ls.length ? ls.map(tarjeta).join('') : '<p class="muted">No hay anuncios con esos filtros 🔍</p>';
+  if(hasMap){
+    layer.clearLayers(); markers = {};
+    ls.forEach(p => { markers[p.id] = L.marker([p.lat,p.lng],{icon:pinIcon(p)}).addTo(layer).on('click', () => peek(p.id)); });
+  }
+}
+function peek(id){
+  const p = pets.find(x=>x.id===id); $('peek').innerHTML = tarjeta(p); $('peek').classList.add('on');
+  map.flyTo([p.lat,p.lng],15,{duration:.6}); vib();
+}
+$('list').onclick = $('peek').onclick = e => { const c = e.target.closest('.card'); if(c) detalle(+c.dataset.id); };
+
+/* ---------- filtros ---------- */
+$$('.pill[data-t]').forEach(b => b.onclick = () => {
+  F.t = b.dataset.t; $$('.pill[data-t]').forEach(x => x.classList.toggle('on', x.dataset.t === F.t)); render(); if(!$('s-map').classList.contains('on')) return; fit(); });
+$$('.cat').forEach(c => c.onclick = () => {
+  const on = c.classList.contains('on'); F.c = on ? '' : c.dataset.c; $$('.cat').forEach(x => x.classList.toggle('on', x.dataset.c === F.c)); render(); vib(); });
+$('q').oninput = render;
+
+/* ---------- coincidencias ---------- */
+const STOP = new Set(['con','una','los','las','del','que','muy','por','para','tiene','color']);
+const words = s => new Set(norm(s).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w)));
+function matches(p){
+  const A = words(p.raza+' '+p.desc);
+  return pets.filter(o => o.tipo!==p.tipo && o.cat===p.cat).map(o => {
+    const B = words(o.raza+' '+o.desc), n = [...A].filter(w=>B.has(w)).length, u = new Set([...A,...B]).size||1, km = Math.hypot(o.lat-p.lat,o.lng-p.lng)*111;
+    return {o, s:Math.min(99, 25 + Math.round(n/u*120) + (km<3?15:km<8?7:0))};
+  }).filter(m=>m.s>=45).sort((a,b)=>b.s-a.s).slice(0,3);
+}
+
+/* ---------- detalle ---------- */
+function detalle(id){
+  const p = pets.find(x=>x.id===id), ms = matches(p), tel = p.tel.replace(/\D/g,'');
+  $('box').innerHTML = `<div class="grab"></div><img class="hero-img" src="${esc(foto(p))}" data-c="${p.cat}" onerror="fb(this)">
+    <span class="tag ${p.tipo}">${p.tipo==='perdi'?'Perdido':'Encontrado'}</span><h2>${esc(p.nombre)}</h2>
+    <dl><div><dt>Categoría</dt><dd>${p.cat}</dd></div><div><dt>Raza/color</dt><dd>${esc(p.raza)}</dd></div><div><dt>Ubicación</dt><dd>${esc(p.lugar)}</dd></div><div><dt>Fecha</dt><dd>${esc(p.fecha)}</dd></div></dl>
+    <p style="margin:12px 0;font-size:.88rem">${esc(p.desc)}</p>
+    ${ms.length?'<label class="l">🧠 Posibles coincidencias</label>'+ms.map(m=>`<div class="match"><img src="${esc(foto(m.o))}" data-c="${m.o.cat}" onerror="fb(this)"><div><b>${esc(m.o.nombre)}</b> — ${m.s}%<br>📍 ${esc(m.o.lugar)}</div></div>`).join(''):''}
+    <div class="acts"><a class="btn" href="tel:${tel}">📞 Llamar</a>
+      <a class="btn fill" target="_blank" rel="noopener" href="https://wa.me/52${tel}?text=${encodeURIComponent('Hola, vi tu anuncio de '+p.nombre+' en Huellitas al Rescate')}">💬 WhatsApp</a>
+      <button class="btn" id="bShare">⤴ Compartir</button><button class="btn" id="bDone">🐾 Ya apareció</button></div>`;
+  $('bShare').onclick = () => { const t = `${p.tipo==='perdi'?'Se perdió':'Se encontró'} ${p.nombre} (${p.cat}) en ${p.lugar}. Contacto: ${p.tel}`;
+    navigator.share ? navigator.share({title:'Huellitas al Rescate',text:t}).catch(()=>{}) : (navigator.clipboard && navigator.clipboard.writeText(t), toast('📋 Texto copiado')); };
+  $('bDone').onclick = () => { pets = pets.filter(x=>x.id!==id); save(); $('sheet').classList.remove('on'); $('peek').classList.remove('on'); render(); toast('💛 ¡Qué bueno! Anuncio retirado'); };
+  $('sheet').classList.add('on');
+}
+$('sheet').onclick = e => { if(e.target === $('sheet')) $('sheet').classList.remove('on'); };
+
+/* ---------- ubicación ---------- */
+let pick = null, pickMk;
+function setPick(ll){ pick = ll; if(hasMap){ pickMk ? pickMk.setLatLng(ll) : pickMk = L.marker(ll).addTo(mini); mini.setView(ll,15); } }
+if(hasMap) mini.on('click', e => { pick = [e.latlng.lat,e.latlng.lng]; pickMk ? pickMk.setLatLng(pick) : pickMk = L.marker(pick).addTo(mini); });
+const gps = ok => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok([p.coords.latitude,p.coords.longitude]), () => toast('No se pudo obtener tu ubicación'), {enableHighAccuracy:true}) : toast('Sin soporte de ubicación');
+$('geo').onclick = () => gps(ll => { setPick(ll); toast('📍 Ubicación detectada'); });
+$('loc').onclick = () => gps(ll => { if(hasMap) map.flyTo(ll,15); L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#2979ff',fillOpacity:1}).addTo(map); });
+
+/* ---------- formulario ---------- */
+const grupo = id => { const g = $(id); g.onclick = e => { const b = e.target.closest('.pill'); if(!b) return; g.querySelectorAll('.pill').forEach(x=>x.classList.toggle('on',x===b)); vib(); }; return () => g.querySelector('.on').dataset.v; };
+const vTipo = grupo('gTipo'), vCat = grupo('gCat');
+let fotos = [null,null,null];
+function slots(){ $('slots').innerHTML = fotos.map((f,i) => `<label class="slot">${f?`<img src="${f}">`:'📷<br>Cámara o<br>galería'}<input type="file" accept="image/*" hidden data-i="${i}"></label>`).join(''); }
+$('slots').onchange = e => {
+  const f = e.target.files[0], i = +e.target.dataset.i; if(!f) return;
+  const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => {
+    const k = Math.min(1,600/im.width), c = document.createElement('canvas'); c.width = im.width*k; c.height = im.height*k;
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height); fotos[i] = c.toDataURL('image/jpeg',.72); slots(); }; im.src = rd.result; };
+  rd.readAsDataURL(f);
+};
+slots();
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const ll = pick || [CENTRO[0]+(Math.random()-.5)*.04, CENTRO[1]+(Math.random()-.5)*.04];
+  const p = {id:Date.now(),tipo:vTipo(),cat:vCat(),nombre:$('nombre').value.trim(),raza:$('raza').value.trim(),fecha:$('fecha').value,
+    lugar:$('lugar').value.trim(),desc:$('desc').value.trim(),tel:$('tel').value.trim(),fotos:fotos.filter(Boolean),lat:ll[0],lng:ll[1],ts:Date.now()};
+  pets.unshift(p); save(); e.target.reset(); $('fecha').value = today; fotos = [null,null,null]; slots();
+  if(pickMk){ mini.removeLayer(pickMk); pickMk = null; } pick = null;
+  render(); ir('home'); $('s-home').scrollTop = 0;
+  const n = matches(p).length; toast(n ? `🧠 ¡Publicado! ${n} posible(s) coincidencia(s)` : '✅ Anuncio publicado');
+};
+
+/* ---------- instalar como app (PWA) ---------- */
+let evInst; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); evInst = e; $('inst').classList.add('on'); });
+$('inst').onclick = async () => { if(!evInst) return; evInst.prompt(); await evInst.userChoice; evInst = null; $('inst').classList.remove('on'); };
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+const reloj = () => { const d = new Date(); $('clk').textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0'); };
+reloj(); setInterval(reloj, 30000);
+render();
+</script>
+</body>
+</html>
